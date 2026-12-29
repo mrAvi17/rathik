@@ -1,0 +1,26 @@
+name: Build Android preview APKs
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - '.github/workflows/android-preview.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile, sign and verify both APKs
+        run: bash android/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rathik-Android-APKs
+          path: dist-apk/
+          if-no-files-found: error
+          retention-days: 7
