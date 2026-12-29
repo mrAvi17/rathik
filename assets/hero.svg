@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 570" role="img" aria-labelledby="title desc">
+<title id="title">A Rathik service van assists a truck on an Indian highway</title><desc id="desc">An original illustration of a yellow truck and a mint repair van beside a winding highway.</desc>
+<defs>
+ <linearGradient id="sky" x2=".8" y2="1"><stop stop-color="#1b3b4b"/><stop offset="1" stop-color="#0b202d"/></linearGradient>
+ <linearGradient id="truckside" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd96a"/><stop offset="1" stop-color="#f3ad32"/></linearGradient>
+ <linearGradient id="van" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b2e4cb"/><stop offset="1" stop-color="#54ae89"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#83aabd"/><stop offset="1" stop-color="#254c62"/></linearGradient>
+ <pattern id="cargo" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M1 0v15" stroke="#c58b2b" stroke-opacity=".38"/></pattern>
+ <filter id="shadow"><feGaussianBlur stdDeviation="11"/></filter>
+ <g id="wheel"><ellipse rx="30" ry="34" fill="#0b1721" stroke="#0b1721" stroke-width="4"/><ellipse rx="18" ry="21" fill="#324653"/><ellipse rx="12" ry="14" fill="#758c96"/><circle r="4.5" fill="#1c303e"/></g>
+ <g id="bolt"><path d="m0-5 2 1 .3 2L1 0-1 0-2-2-2-4z" fill="#132a37"/></g>
+</defs>
+<rect width="760" height="570" rx="35" fill="url(#sky)"/>
+<g opacity=".16" stroke="#9cbbb7" stroke-width="1"><path d="M0 78h760M0 154h760M0 230h760M0 306h760M0 382h760M0 458h760M0 534h760M76 0v570M152 0v570M228 0v570M304 0v570M380 0v570M456 0v570M532 0v570M608 0v570M684 0v570"/></g>
+<circle cx="542" cy="138" r="97" fill="#fec43f"/>
+<circle cx="542" cy="138" r="112" fill="none" stroke="#fec43f" stroke-opacity=".23"/>
+<path d="M0 238 135 140l65 44 101-83 133 84 84-65 148 109 94-53v144H0z" fill="#2d5260"/>
+<path d="m0 261 144-62 99 43 85-55 127 42 80-39 93 60 132-20v140H0z" fill="#244936"/>
+<path d="m0 282 146-49 105 35 92-20 138 19 102-15 177 35v283H0z" fill="#26443e"/>
+<path d="M760 279C614 285 572 292 551 326 504 405 286 359 79 428L0 460v110h400c0-17 9-44 46-69 42-29 187-71 234-140 22-34 38-48 80-53z" fill="#8ba4a2"/>
+<path d="M760 287C622 293 587 300 565 334 509 419 294 366 90 442L0 477v93h378c26-67 136-94 212-129 51-24 76-54 98-81 19-25 42-42 72-45z" fill="#102936"/>
+<path d="M760 301C635 306 606 312 583 345 533 417 333 402 194 441 112 464 55 500 0 514" stroke="#f4da75" stroke-width="5" stroke-dasharray="23 21" fill="none"/>
+<path d="M381 570c39-65 139-91 216-126 51-24 77-54 100-83" stroke="#eaf2eb" stroke-width="4" fill="none"/>
+<path d="M59 451c93-40 210-53 316-59" stroke="#eaf2eb" stroke-width="4" fill="none"/>
+<g transform="translate(69 147)">
+<rect width="113" height="63" rx="8" fill="#eef4dd"/><rect x="7" y="7" width="99" height="49" rx="4" fill="#355c48"/>
+<text x="56.5" y="29" fill="#eaf4e6" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle">NH 44</text><path d="M24 40h62m-11-9 11 9-11 9" stroke="#eaf4e6" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M13 63v76M101 63v76" stroke="#a4b4a7" stroke-width="5"/>
+</g>
+<!-- lorry -->
+<g transform="translate(33 215)">
+ <ellipse cx="261" cy="219" rx="258" ry="22" fill="#061720" opacity=".8" filter="url(#shadow)"/>
+ <path d="m35 2 275-17 129 42-275 17z" fill="#ffdd78" stroke="#102936" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M35 2 164 44v154L35 153z" fill="#d8a13c" stroke="#102936" stroke-width="4" stroke-linejoin="round"/>
+ <path d="m164 44 275-17v147l-275 24z" fill="url(#truckside)" stroke="#102936" stroke-width="4" stroke-linejoin="round"/>
+ <path d="m164 44 275-17v147l-275 24z" fill="url(#cargo)"/>
+ <path d="m35 56 129 38M35 93l129 42M96 22v152" stroke="#897035" stroke-width="3" fill="none" opacity=".7"/>
+ <path d="m177 53 248-15v19l-248 17z" fill="#f9e8a5" opacity=".65"/>
+ <path d="m180 168 244-20" stroke="#f7d87f" stroke-width="6" stroke-dasharray="20 10"/>
+ <path d="m160 190 286-27 44 30-299 32-30-14z" fill="#263c46" stroke="#102936" stroke-width="4"/>
+ <path d="m39 149 125 48v22l-125-47z" fill="#233a44" stroke="#102936" stroke-width="4"/>
+ <use href="#wheel" x="94" y="186" transform="rotate(-15 94 186)"/>
+ <use href="#wheel" x="215" y="210" transform="rotate(-10 215 210)"/>
+ <use href="#wheel" x="270" y="205" transform="rotate(-10 270 205)"/>
+ <path d="m438 50 58-3 50 47v89l-109 13z" fill="#f5ae32" stroke="#102936" stroke-width="4" stroke-linejoin="round"/>
+ <path d="m496 47 37 14 56 39-43-6z" fill="#ffdb70" stroke="#102936" stroke-width="4" stroke-linejoin="round"/>
+ <path d="m546 94 43 6v81l-43 2z" fill="#d99127" stroke="#102936" stroke-width="4" stroke-linejoin="round"/>
+ <path d="m447 61 44-2 43 40-87 8z" fill="url(#glass)" stroke="#102936" stroke-width="4" stroke-linejoin="round"/>
+ <path d="m499 65 33 26-18 2" stroke="#d0f7f0" opacity=".75" stroke-width="3" fill="none"/>
+ <path d="m553 106 28 4v34l-28-4z" fill="#416d7a" stroke="#102936" stroke-width="3"/>
+ <path d="m448 116 87-6v51l-87 8z" fill="#ffcf59" stroke="#b8812c" stroke-width="2"/>
+ <path d="M456 130h23" stroke="#203e4a" stroke-width="4" stroke-linecap="round"/>
+ <path d="m541 150 40 2v25l-40 1z" fill="#233c46" stroke="#102936" stroke-width="3"/>
+ <path d="m546 155 30 1m-30 5 30 1m-30 5 30 1" stroke="#81949b" stroke-width="2"/>
+ <path d="m494 172 39-3v10l-39 4zM550 183l29-1v8l-29 2z" fill="#fff6ce" stroke="#102936" stroke-width="2"/>
+ <use href="#wheel" x="474" y="200" transform="rotate(-10 474 200)"/>
+ <path d="m449 197 42-3" stroke="#e6bc59" stroke-width="3"/>
+</g>
+<!-- service van -->
+<g transform="translate(389 360)">
+ <ellipse cx="176" cy="147" rx="166" ry="16" fill="#061720" opacity=".75" filter="url(#shadow)"/>
+ <path d="m10 44 145-19 59 24-141 26z" fill="#b5e4cb" stroke="#102936" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M10 44 73 75v64L10 112z" fill="#5fa88b" stroke="#102936" stroke-width="3" stroke-linejoin="round"/>
+ <path d="m73 75 141-26 43 35v64l-184 21z" fill="url(#van)" stroke="#102936" stroke-width="3" stroke-linejoin="round"/>
+ <path d="m215 49 38 13 49 48-45-26z" fill="#b8e1c6" stroke="#102936" stroke-width="3" stroke-linejoin="round"/>
+ <path d="m257 84 45 26v37l-45 1z" fill="#378965" stroke="#102936" stroke-width="3" stroke-linejoin="round"/>
+ <path d="m202 65 42 25v24l-42 5z" fill="url(#glass)" stroke="#102936" stroke-width="3"/>
+ <path d="m263 97 30 18v15l-30-9z" fill="#365c66" stroke="#102936" stroke-width="3"/>
+ <path d="M85 97 191 78v63L85 152z" fill="#ecf6e0" stroke="#102936" stroke-width="2"/>
+ <g transform="translate(111 112) rotate(-7)"><path d="M0-13c8 0 14 6 14 13 0 8-14 18-14 18S-14 8-14 0C-14-7-8-13 0-13z" fill="#1a6053"/><path d="m-5 1 4 4 7-9" fill="none" stroke="#ecf6e0" stroke-width="3" stroke-linecap="round"/><text x="20" y="0" font-size="14" font-weight="bold" font-family="Arial,sans-serif" fill="#1d6552">RAT</text><text x="20" y="14" font-size="12" font-weight="bold" font-family="Arial,sans-serif" fill="#1d6552">HIK</text></g>
+ <path d="m219 123 23-3" stroke="#2c514e" stroke-width="4" stroke-linecap="round"/>
+ <use href="#wheel" x="102" y="159" transform="translate(25 40) scale(.75)"/>
+ <use href="#wheel" x="230" y="148" transform="translate(57 36) scale(.75)"/>
+ <path d="m262 137 35 1v7l-35 2z" fill="#ffedaf"/>
+ <rect x="124" y="22" width="29" height="13" rx="4" fill="#efc949" stroke="#102936" stroke-width="2"/>
+</g>
+<!-- location marker -->
+<path d="M650 67a35 35 0 0 0-35 35c0 24 35 57 35 57s35-33 35-57a35 35 0 0 0-35-35z" fill="#a5dcbb" stroke="#102936" stroke-width="4"/>
+<circle cx="650" cy="102" r="13" fill="#153c43"/>
+<path d="m644 102 4 4 8-9" fill="none" stroke="#eaffdd" stroke-width="3" stroke-linecap="round"/>
+<path d="M650 160v27" stroke="#a5dcbb" stroke-width="3" stroke-dasharray="5 7"/>
+<ellipse cx="650" cy="190" rx="28" ry="10" fill="#a5dcbb" fill-opacity=".1" stroke="#a5dcbb" stroke-width="2"/>
+<!-- road location label -->
+<g transform="translate(29 25)">
+<rect width="192" height="33" rx="16.5" fill="#0c2430" stroke="#4f7373"/><circle cx="18" cy="16.5" r="5" fill="#b9e5c0"/>
+<text x="34" y="21" font-size="12" font-family="Arial,sans-serif" fill="#eaf4e8" font-weight="bold" letter-spacing="1.1">RATHIK CONCEPT</text>
+</g>
+</svg>
