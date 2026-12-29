@@ -1,0 +1,44 @@
+name: Publish signed Android previews
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-android-preview.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download verified APKs from original successful build
+        uses: actions/download-artifact@v4
+        with:
+          name: Rathik-Android-APKs
+          path: release-apk
+          run-id: 52555872480
+          github-token: ${{ github.token }}
+      - name: Check both signed APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release-apk
+          sha256sum -c SHA256SUMS.txt
+          tools="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          "$tools/apksigner" verify --verbose Rathik-Driver.apk
+          "$tools/apksigner" verify --verbose Rathik-Mechanic.apk
+      - name: Publish public preview release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=v0.1.0-android-preview
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Preview already exists; not replacing assets."
+            exit 0
+          fi
+          gh release create "$tag" release-apk/Rathik-Driver.apk release-apk/Rathik-Mechanic.apk release-apk/SHA256SUMS.txt \
+            --target 31c27e93791249d5901c9bd59fc486ec3a38016f --prerelease \
+            --title "Rathik Android Preview 0.1.0" \
+            --notes "Two separately installable signed Android 8+ preview APKs. Local demo only; no real dispatch, cross-phone sync or payments. Native shell bundles app assets. Signatures verified during build; physical-device test still pending. Preview signing key is not update-compatible with a future production key."
