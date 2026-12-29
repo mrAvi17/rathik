@@ -1,5 +1,5 @@
 const SCOPE=self.registration.scope;
-const CACHE='rathik-demo-v3:'+SCOPE;
+const CACHE='rathik-demo-v4:'+SCOPE;
 const ASSETS=
 ["", "index.html", "style.css", "app.js", "connected.js", "icon.svg", "assets/brand.svg", "assets/hero.svg", "assets/launch.css", "assets/launch.js", "driver/", "driver/index.html", "driver/manifest.json", "driver/icon-192.png", "driver/icon-512.png", "mechanic/", "mechanic/index.html", "mechanic/manifest.json", "mechanic/icon-192.png", "mechanic/icon-512.png", "owner/", "owner/index.html", "owner/manifest.json", "owner/icon-192.png", "owner/icon-512.png"].map(p=>new URL(p,SCOPE).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
