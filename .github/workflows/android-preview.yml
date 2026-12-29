@@ -3,9 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - 'android/**'
-      - '.github/workflows/android-preview.yml'
+    paths: ['android/**','tests/**','app.js','connected.js','style.css','driver/**','mechanic/**','owner/**','.github/workflows/android-preview.yml']
 permissions:
   contents: read
 jobs:
@@ -24,3 +22,30 @@ jobs:
           path: dist-apk/
           if-no-files-found: error
           retention-days: 7
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Rathik-Android-APKs
+          path: release-apk
+      - name: Verify and publish the v0.2 preview assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          (cd release-apk && sha256sum -c SHA256SUMS.txt)
+          tools="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          "$tools/apksigner" verify --verbose release-apk/Rathik-Driver.apk
+          "$tools/apksigner" verify --verbose release-apk/Rathik-Mechanic.apk
+          tag=v0.2.0-android-preview
+          if gh release view "$tag" >/dev/null 2>&1; then echo 'Release already published; not overwriting'; exit 0; fi
+          gh release create "$tag" release-apk/Rathik-Driver.apk release-apk/Rathik-Mechanic.apk release-apk/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --prerelease --title "Rathik Android Preview 0.2.0" \
+            --notes "Driver and mechanic profiles, saved vehicles, job history, services/rates, demo earnings, bilingual settings and help. Isolated paired connected test API, short-lived opt-in foreground GPS, quote approval and completion PIN. Public API health and CORS confirmed; full hosted cross-phone and physical-device tests pending due to provider block. Not a real dispatch service, payment network or Play Store release. Android 8+ with current WebView. Preview signing key changed: old v0.1 installation may need removal before v0.2, which clears local data."

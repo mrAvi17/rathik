@@ -13,6 +13,9 @@ jar cf "$WORK/classes.jar" -C "$WORK/classes" .
 "$TOOLS/d8" --lib "$PLATFORM" --min-api 26 --output "$WORK/dex" "$WORK/classes.jar"
 python3 android/pack-assets.py "$WORK/assets"
 node --check "$WORK/assets/app.js"
+node --check "$WORK/assets/connected.js"
+node tests/app-v2.mjs
+node tests/connected-v2.mjs
 # Ephemeral preview signing key only. Never ship a private key.
 keytool -genkeypair -keystore "$WORK/preview.jks" -storepass android -keypass android -alias preview -dname "CN=Rathik Android Preview" -keyalg RSA -keysize 2048 -validity 3650 -noprompt
 for role in driver mechanic; do
@@ -21,7 +24,7 @@ for role in driver mechanic; do
   mkdir -p "$out/res/drawable"
   cp "$role/icon-512.png" "$out/res/drawable/ic_launcher.png"
   cat > "$out/AndroidManifest.xml" <<EOF
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="in.rathik.preview.$role" android:versionCode="1" android:versionName="0.1.0-preview">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="in.rathik.preview.$role" android:versionCode="2" android:versionName="0.2.0-preview">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
  <uses-permission android:name="android.permission.INTERNET"/>
  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>

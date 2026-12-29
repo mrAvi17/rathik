@@ -1,7 +1,7 @@
 from pathlib import Path
 import shutil, sys
 target=Path(sys.argv[1]); target.mkdir(parents=True,exist_ok=True)
-for name in ("app.js","style.css","icon.svg","sw.js"):
+for name in ("app.js","connected.js","style.css","icon.svg","sw.js"):
     shutil.copy2(name,target/name)
 for directory in ("driver","mechanic","owner","assets"):
     shutil.copytree(directory,target/directory)
@@ -17,5 +17,5 @@ s=s.replace("if('serviceWorker' in navigator&&location.protocol!=='file:')","if(
 p.write_text(s,encoding="utf-8")
 (target/"index.html").write_text("""<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rathik practice</title><body data-role="launcher"><link rel="stylesheet" href="./style.css"><div id="app"></div><div id="toast"></div><script src="./app.js" defer></script></body></html>""",encoding="utf-8")
 # Entry point uses a native, bundled launcher. Keep relative route links rooted in /assets/.
-s=p.read_text(encoding="utf-8").replace('href="../driver/"','href="./driver/"').replace('href="../mechanic/"','href="./mechanic/"').replace('href="../owner/"','href="./owner/"')
+s=p.read_text(encoding="utf-8").replace('href="../driver/"','href="/assets/driver/"').replace('href="../mechanic/"','href="/assets/mechanic/"').replace('href="../owner/"','href="/assets/owner/"')
 p.write_text(s,encoding="utf-8")

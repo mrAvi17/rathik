@@ -54,6 +54,7 @@ public final class MainActivity extends Activity {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
                 if (local(u)) return asset(u);
+                if ("https".equals(u.getScheme()) && "rathik-paired-sync-test.weedyjoy257.chatgpt.site".equals(u.getHost()) && (u.getPort() == -1 || u.getPort() == 443) && u.getPath() != null && u.getPath().startsWith("/api/") && !request.isForMainFrame()) return null;
                 if ("https".equals(u.getScheme()) && "tile.openstreetmap.org".equals(u.getHost())
                     && u.getPath() != null && u.getPath().matches("/[0-9]+/[0-9]+/[0-9]+\\.png")) return null;
                 return missing();
@@ -102,6 +103,15 @@ public final class MainActivity extends Activity {
         }
     }
     final class NativeVoice {
+        @JavascriptInterface public void shareText(String text) {
+            runOnUiThread(() -> {
+                if (!trustedPage() || text == null || text.length() > 300) return;
+                Intent share = new Intent(Intent.ACTION_SEND);
+                share.setType("text/plain");
+                share.putExtra(Intent.EXTRA_TEXT, text);
+                startActivity(Intent.createChooser(share, "Share Rathik pairing code"));
+            });
+        }
         @JavascriptInterface public void speak(String text, String lang) {
             runOnUiThread(() -> {
                 if (!trustedPage() || text == null || text.length() > 4000) return;
