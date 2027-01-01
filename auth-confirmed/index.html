@@ -112,11 +112,53 @@
       word-break: break-word;
     }
     .btns { display: grid; gap: 10px; }
+    .reset-form {
+      display: none;
+      text-align: left;
+      margin: 0 0 20px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+    }
+    .reset-form.show { display: grid; gap: 12px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #CBD5E1;
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0B1220;
+      color: var(--ink);
+      font-size: 15px;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--amber); }
+    .form-msg {
+      display: none;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--err-soft);
+      border: 1px solid var(--err);
+      color: #FCA5A5;
+      word-break: break-word;
+    }
+    .form-msg.show { display: block; }
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      width: 100%;
+      border: 0;
+      cursor: pointer;
       text-decoration: none;
       border-radius: 14px;
       padding: 14px 16px;
@@ -124,6 +166,7 @@
       font-weight: 700;
       transition: transform 0.12s ease, opacity 0.12s ease;
     }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn:active { transform: scale(0.98); }
     .btn-amber { background: var(--amber); color: var(--amber-ink); }
     .btn-teal { background: var(--teal); color: #06211F; }
@@ -168,6 +211,19 @@
       <p id="message" class="msg">Your Rathik account is now verified. Open your app below and sign in with your email and password.</p>
       <div id="detailBox" class="detail"></div>
 
+      <form id="resetForm" class="reset-form" novalidate>
+        <div class="field">
+          <label id="pwLabel" for="newPw">New Password</label>
+          <input id="newPw" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required />
+        </div>
+        <div class="field">
+          <label id="pw2Label" for="confirmPw">Confirm New Password</label>
+          <input id="confirmPw" type="password" autocomplete="new-password" minlength="8" placeholder="Re-enter new password" required />
+        </div>
+        <div id="formMsg" class="form-msg" role="alert"></div>
+        <button id="savePwBtn" class="btn btn-amber" type="submit">Save New Password</button>
+      </form>
+
       <div class="btns">
         <a id="openDriver" class="btn btn-amber" href="in.rathik.driver://auth-callback">Open Rathik Driver</a>
         <a id="openMechanic" class="btn btn-teal" href="in.rathik.mechanic://auth-callback">Open Rathik Mechanic</a>
@@ -182,6 +238,9 @@
 
   <script>
     (function () {
+      const SUPABASE_URL = 'https://nzzqullgaxkzdnkyappp.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_x28H_9aYY0ABbRZPjO_tGw_1Iy_mCtk';
+
       const q = new URLSearchParams(window.location.search);
       const h = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
       const get = (k) => q.get(k) || h.get(k) || '';
@@ -190,12 +249,15 @@
       const errCode = get('error_code');
       const errDesc = get('error_description');
       const type = get('type');
+      const accessToken = h.get('access_token') || q.get('access_token') || '';
       const appHint = get('app').toLowerCase();
       const rawErr = (errDesc || errCode || err).replace(/\+/g, ' ');
       const isAlreadyText = /already.*(confirm|verif)/i.test(rawErr);
       const isOneTimeUsed = /otp_expired|expired|invalid/i.test(errCode + ' ' + rawErr);
       const isAlreadyConfirmed = isAlreadyText || (Boolean(err || errCode) && isOneTimeUsed && type !== 'recovery');
       const hasHardError = Boolean(err || errCode) && !isAlreadyConfirmed;
+      const canResetPassword = !hasHardError && type === 'recovery' && Boolean(accessToken);
+      let passwordUpdated = false;
 
       const suffix = (window.location.search || '') + (window.location.hash || '');
       const driverLink = document.getElementById('openDriver');
@@ -210,14 +272,26 @@
           okMsg: 'Your Rathik account is now verified. Open your app below and sign in with your email and password.',
           alreadyTitle: 'Already Confirmed!',
           alreadyMsg: 'If you already tapped this confirmation link earlier, your email is already verified — no need to confirm again. Open your Rathik app and sign in now. (If you never confirmed before, tap Resend Email in the app.)',
-          recTitle: 'Password Reset Ready',
-          recMsg: 'Your reset link was verified. Open your Rathik app below and follow the password reset screen.',
+          recTitle: 'Set a New Password',
+          recMsg: 'Enter your new password below. Once saved, open your Rathik app and sign in immediately.',
+          recUpdatedTitle: 'Password Updated!',
+          recUpdatedMsg: 'Your new password is saved. Open your Rathik app (Driver, Mechanic, or Admin) and sign in now.',
+          recNoTokenTitle: 'Password Reset Ready',
+          recNoTokenMsg: 'Your reset link was verified, but no browser recovery token was included. Request a fresh reset link or update your password in your Rathik app.',
           errTitle: 'Link Expired or Invalid',
-          errMsg: 'This confirmation link could not be verified. Open the Rathik app and tap "Resend Email" for a fresh link.',
+          errMsg: 'This confirmation link could not be verified. Open the Rathik app and tap "Resend Email" or "Forgot password?" for a fresh link.',
+          pwLabel: 'New Password',
+          pw2Label: 'Confirm New Password',
+          pwPlaceholder: 'At least 8 characters',
+          pw2Placeholder: 'Re-enter new password',
+          savePw: 'Save New Password',
+          savingPw: 'Saving...',
+          pwTooShort: 'Password must be at least 8 characters.',
+          pwMismatch: 'Both passwords must match.',
           openDriver: 'Open Rathik Driver',
           openMech: 'Open Rathik Mechanic',
           home: 'Go to Rathik Downloads',
-          hint: 'If the button doesn’t open automatically, close this page and open the Rathik Driver or Mechanic app directly on your phone.'
+          hint: 'If the button doesn’t open automatically, close this page and open the Rathik app directly on your phone.'
         },
         hi: {
           toggle: 'English',
@@ -225,38 +299,61 @@
           okMsg: 'आपका Rathik खाता अब सत्यापित है। नीचे अपना ऐप खोलें और ईमेल व पासवर्ड से लॉगिन करें।',
           alreadyTitle: 'पहले ही सत्यापित हो चुका है!',
           alreadyMsg: 'यदि आपने यह लिंक पहले एक बार खोल लिया था, तो आपका ईमेल पहले ही सत्यापित है — दोबारा कन्फर्म करने की जरूरत नहीं है। सीधे ऐप खोलें और लॉगिन करें। (यदि पहले कभी नहीं खोला, तो ऐप में "Resend Email" दबाएं।)',
-          recTitle: 'पासवर्ड रीसेट लिंक खुला',
-          recMsg: 'आपका रीसेट लिंक सत्यापित हो गया है। नीचे अपना Rathik ऐप खोलें।',
+          recTitle: 'नया पासवर्ड सेट करें',
+          recMsg: 'नीचे अपना नया पासवर्ड लिखें। सेव होते ही आप अपने Rathik ऐप में लॉगिन कर सकेंगे।',
+          recUpdatedTitle: 'पासवर्ड बदल गया!',
+          recUpdatedMsg: 'आपका नया पासवर्ड सेव हो गया है। अब अपना Rathik ऐप (Driver, Mechanic या Admin) खोलें और लॉगिन करें।',
+          recNoTokenTitle: 'पासवर्ड रीसेट लिंक खुला',
+          recNoTokenMsg: 'रीसेट लिंक खुल गया है, लेकिन इसमें ब्राउज़र टोकन नहीं मिला। नया रीसेट लिंक मंगाएँ।',
           errTitle: 'लिंक समाप्त या अमान्य है',
-          errMsg: 'यह पुष्टि लिंक सत्यापित नहीं हो सका। Rathik ऐप खोलें और नया लिंक पाने के लिए "Resend Email" दबाएं।',
+          errMsg: 'यह लिंक सत्यापित नहीं हो सका। Rathik ऐप खोलें और नया लिंक पाने के लिए "Resend Email" या "Forgot password?" दबाएं।',
+          pwLabel: 'नया पासवर्ड',
+          pw2Label: 'नया पासवर्ड दोबारा लिखें',
+          pwPlaceholder: 'कम से कम 8 अक्षर',
+          pw2Placeholder: 'वही पासवर्ड दोबारा लिखें',
+          savePw: 'नया पासवर्ड सेव करें',
+          savingPw: 'सेव हो रहा है...',
+          pwTooShort: 'पासवर्ड कम से कम 8 अक्षर का होना चाहिए।',
+          pwMismatch: 'दोनों पासवर्ड एक जैसे होने चाहिए।',
           openDriver: 'Rathik Driver खोलें',
           openMech: 'Rathik Mechanic खोलें',
           home: 'Rathik डाउनलोड पेज पर जाएं',
-          hint: 'अगर बटन से ऐप अपने आप न खुले, तो इस पेज को बंद करके अपने फोन में Rathik Driver या Mechanic ऐप खोलें।'
+          hint: 'अगर बटन से ऐप अपने आप न खुले, तो इस पेज को बंद करके अपने फोन में Rathik ऐप खोलें।'
         }
       };
 
       const badge = document.getElementById('statusBadge');
       const icon = document.getElementById('statusIcon');
       const detailBox = document.getElementById('detailBox');
+      const resetForm = document.getElementById('resetForm');
+      const formMsg = document.getElementById('formMsg');
+      const savePwBtn = document.getElementById('savePwBtn');
+      const newPwInput = document.getElementById('newPw');
+      const confirmPwInput = document.getElementById('confirmPw');
 
-      if (hasHardError) {
-        badge.className = 'badge err';
-        icon.innerHTML = '<path d="M18 6 6 18M6 6l12 12" />';
-        if (rawErr) {
-          detailBox.style.display = 'block';
-          detailBox.textContent = rawErr;
+      function updateBadge() {
+        if (passwordUpdated) {
+          badge.className = 'badge';
+          icon.innerHTML = '<path d="M20 6 9 17l-5-5" />';
+        } else if (hasHardError) {
+          badge.className = 'badge err';
+          icon.innerHTML = '<path d="M18 6 6 18M6 6l12 12" />';
+          if (rawErr) {
+            detailBox.style.display = 'block';
+            detailBox.textContent = rawErr;
+          }
+        } else if (isAlreadyConfirmed) {
+          badge.className = 'badge';
+          icon.innerHTML = '<path d="M20 6 9 17l-5-5" />';
+          if (rawErr) {
+            detailBox.style.display = 'block';
+            detailBox.textContent = 'Single-use link status: ' + rawErr;
+          }
+        } else if (type === 'recovery') {
+          badge.className = 'badge warn';
+          icon.innerHTML = '<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 21 2m-3 3 3 3m-5-1 2 2"/>';
+          if (canResetPassword) resetForm.classList.add('show');
         }
-      } else if (isAlreadyConfirmed) {
-        badge.className = 'badge';
-        icon.innerHTML = '<path d="M20 6 9 17l-5-5" />';
-        if (rawErr) {
-          detailBox.style.display = 'block';
-          detailBox.textContent = 'Single-use link status: ' + rawErr;
-        }
-      } else if (type === 'recovery') {
-        badge.className = 'badge warn';
-        icon.innerHTML = '<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 21 2m-3 3 3 3m-5-1 2 2"/>';
       }
 
       let lang = 'en';
@@ -266,17 +363,83 @@
         const c = copy[lang];
         document.documentElement.lang = lang;
         document.getElementById('langBtn').textContent = c.toggle;
-        document.getElementById('title').textContent = hasHardError
-          ? c.errTitle
-          : (isAlreadyConfirmed ? c.alreadyTitle : (type === 'recovery' ? c.recTitle : c.okTitle));
-        document.getElementById('message').textContent = hasHardError
-          ? c.errMsg
-          : (isAlreadyConfirmed ? c.alreadyMsg : (type === 'recovery' ? c.recMsg : c.okMsg));
+        let title = c.okTitle;
+        let msg = c.okMsg;
+        if (passwordUpdated) {
+          title = c.recUpdatedTitle;
+          msg = c.recUpdatedMsg;
+        } else if (hasHardError) {
+          title = c.errTitle;
+          msg = c.errMsg;
+        } else if (isAlreadyConfirmed) {
+          title = c.alreadyTitle;
+          msg = c.alreadyMsg;
+        } else if (type === 'recovery') {
+          title = canResetPassword ? c.recTitle : c.recNoTokenTitle;
+          msg = canResetPassword ? c.recMsg : c.recNoTokenMsg;
+        }
+        document.getElementById('title').textContent = title;
+        document.getElementById('message').textContent = msg;
+        document.getElementById('pwLabel').textContent = c.pwLabel;
+        document.getElementById('pw2Label').textContent = c.pw2Label;
+        newPwInput.placeholder = c.pwPlaceholder;
+        confirmPwInput.placeholder = c.pw2Placeholder;
+        if (!savePwBtn.disabled) savePwBtn.textContent = c.savePw;
         driverLink.textContent = c.openDriver;
         mechLink.textContent = c.openMech;
         document.getElementById('homeLink').textContent = c.home;
         document.getElementById('hint').textContent = c.hint;
       }
+
+      resetForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const c = copy[lang];
+        const p1 = newPwInput.value || '';
+        const p2 = confirmPwInput.value || '';
+        formMsg.classList.remove('show');
+        if (p1.length < 8) {
+          formMsg.textContent = c.pwTooShort;
+          formMsg.classList.add('show');
+          return;
+        }
+        if (p1 !== p2) {
+          formMsg.textContent = c.pwMismatch;
+          formMsg.classList.add('show');
+          return;
+        }
+        savePwBtn.disabled = true;
+        savePwBtn.textContent = c.savingPw;
+        try {
+          const res = await fetch(SUPABASE_URL + '/auth/v1/user', {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': SUPABASE_PUBLISHABLE_KEY,
+              'Authorization': 'Bearer ' + accessToken
+            },
+            body: JSON.stringify({ password: p1 })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.msg || data.error_description || data.message || ('HTTP ' + res.status));
+          }
+          passwordUpdated = true;
+          resetForm.classList.remove('show');
+          newPwInput.value = '';
+          confirmPwInput.value = '';
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+          updateBadge();
+          render();
+        } catch (ex) {
+          formMsg.textContent = ex && ex.message ? ex.message : String(ex);
+          formMsg.classList.add('show');
+        } finally {
+          savePwBtn.disabled = false;
+          savePwBtn.textContent = copy[lang].savePw;
+        }
+      });
 
       document.getElementById('langBtn').addEventListener('click', () => {
         lang = lang === 'en' ? 'hi' : 'en';
@@ -284,10 +447,11 @@
         render();
       });
 
+      updateBadge();
       render();
 
-      // Gentle auto-open on Android when link specifies app=driver or app=mechanic
-      if (!hasHardError && /android/i.test(navigator.userAgent)) {
+      // Gentle auto-open on Android when link specifies app=driver or app=mechanic (skip for recovery form)
+      if (!hasHardError && type !== 'recovery' && /android/i.test(navigator.userAgent)) {
         if (appHint === 'driver') {
           setTimeout(() => { window.location.href = driverLink.href; }, 900);
         } else if (appHint === 'mechanic') {
