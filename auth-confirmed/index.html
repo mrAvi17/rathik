@@ -191,7 +191,11 @@
       const errDesc = get('error_description');
       const type = get('type');
       const appHint = get('app').toLowerCase();
-      const hasError = Boolean(err || errCode);
+      const rawErr = (errDesc || errCode || err).replace(/\+/g, ' ');
+      const isAlreadyText = /already.*(confirm|verif)/i.test(rawErr);
+      const isOneTimeUsed = /otp_expired|expired|invalid/i.test(errCode + ' ' + rawErr);
+      const isAlreadyConfirmed = isAlreadyText || (Boolean(err || errCode) && isOneTimeUsed && type !== 'recovery');
+      const hasHardError = Boolean(err || errCode) && !isAlreadyConfirmed;
 
       const suffix = (window.location.search || '') + (window.location.hash || '');
       const driverLink = document.getElementById('openDriver');
@@ -204,6 +208,8 @@
           toggle: 'हिंदी',
           okTitle: 'Email Confirmed!',
           okMsg: 'Your Rathik account is now verified. Open your app below and sign in with your email and password.',
+          alreadyTitle: 'Already Confirmed!',
+          alreadyMsg: 'If you already tapped this confirmation link earlier, your email is already verified — no need to confirm again. Open your Rathik app and sign in now. (If you never confirmed before, tap Resend Email in the app.)',
           recTitle: 'Password Reset Ready',
           recMsg: 'Your reset link was verified. Open your Rathik app below and follow the password reset screen.',
           errTitle: 'Link Expired or Invalid',
@@ -217,6 +223,8 @@
           toggle: 'English',
           okTitle: 'ईमेल सत्यापित हो गया!',
           okMsg: 'आपका Rathik खाता अब सत्यापित है। नीचे अपना ऐप खोलें और ईमेल व पासवर्ड से लॉगिन करें।',
+          alreadyTitle: 'पहले ही सत्यापित हो चुका है!',
+          alreadyMsg: 'यदि आपने यह लिंक पहले एक बार खोल लिया था, तो आपका ईमेल पहले ही सत्यापित है — दोबारा कन्फर्म करने की जरूरत नहीं है। सीधे ऐप खोलें और लॉगिन करें। (यदि पहले कभी नहीं खोला, तो ऐप में "Resend Email" दबाएं।)',
           recTitle: 'पासवर्ड रीसेट लिंक खुला',
           recMsg: 'आपका रीसेट लिंक सत्यापित हो गया है। नीचे अपना Rathik ऐप खोलें।',
           errTitle: 'लिंक समाप्त या अमान्य है',
@@ -232,13 +240,19 @@
       const icon = document.getElementById('statusIcon');
       const detailBox = document.getElementById('detailBox');
 
-      if (hasError) {
+      if (hasHardError) {
         badge.className = 'badge err';
         icon.innerHTML = '<path d="M18 6 6 18M6 6l12 12" />';
-        const raw = errDesc || errCode || err;
-        if (raw) {
+        if (rawErr) {
           detailBox.style.display = 'block';
-          detailBox.textContent = raw.replace(/\+/g, ' ');
+          detailBox.textContent = rawErr;
+        }
+      } else if (isAlreadyConfirmed) {
+        badge.className = 'badge';
+        icon.innerHTML = '<path d="M20 6 9 17l-5-5" />';
+        if (rawErr) {
+          detailBox.style.display = 'block';
+          detailBox.textContent = 'Single-use link status: ' + rawErr;
         }
       } else if (type === 'recovery') {
         badge.className = 'badge warn';
@@ -252,8 +266,12 @@
         const c = copy[lang];
         document.documentElement.lang = lang;
         document.getElementById('langBtn').textContent = c.toggle;
-        document.getElementById('title').textContent = hasError ? c.errTitle : (type === 'recovery' ? c.recTitle : c.okTitle);
-        document.getElementById('message').textContent = hasError ? c.errMsg : (type === 'recovery' ? c.recMsg : c.okMsg);
+        document.getElementById('title').textContent = hasHardError
+          ? c.errTitle
+          : (isAlreadyConfirmed ? c.alreadyTitle : (type === 'recovery' ? c.recTitle : c.okTitle));
+        document.getElementById('message').textContent = hasHardError
+          ? c.errMsg
+          : (isAlreadyConfirmed ? c.alreadyMsg : (type === 'recovery' ? c.recMsg : c.okMsg));
         driverLink.textContent = c.openDriver;
         mechLink.textContent = c.openMech;
         document.getElementById('homeLink').textContent = c.home;
@@ -269,7 +287,7 @@
       render();
 
       // Gentle auto-open on Android when link specifies app=driver or app=mechanic
-      if (!hasError && /android/i.test(navigator.userAgent)) {
+      if (!hasHardError && /android/i.test(navigator.userAgent)) {
         if (appHint === 'driver') {
           setTimeout(() => { window.location.href = driverLink.href; }, 900);
         } else if (appHint === 'mechanic') {
